@@ -2700,11 +2700,14 @@ Perl_study_chunk(pTHX_
                 if ( RE_OPTIMIZE_CURLYX_TO_CURLYN
                      && OP(oscan) == CURLYX
                      && data
-                     && !(RExC_seen & REG_PESSIMIZE_SEEN) /* XXX: for now disable whenever a
-                                                            non optimistic eval is seen
-                                                            anywhere.*/
+                          /* XXX: for now disable whenever a non optimistic
+                           * eval is seen anywhere.
+                          * Also CURLYN can't handle characters whose fold at
+                          * run-time may be multi-character */
+                     && !(RExC_seen & (  REG_PESSIMIZE_SEEN
+                                       | REG_UNFOLDED_MULTI_SEEN))
                      && ( data->flags & SF_IN_PAR ) /* has parens */
-                     && !deltanext
+                     && !deltanext     /* atom is fixed width */
                      && minnext == 1
                      && mutate_ok
                 ) {
